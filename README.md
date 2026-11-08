@@ -104,10 +104,10 @@ cd v2ex_daily_bonus
 
 - View Service Worker logs: Click "Service Worker" on extension card
 - Test tasks manually: Run in Service Worker console:
-  ```javascript
-  chrome.alarms.create('daily_checkin', { when: Date.now() + 1000 });
-  chrome.alarms.create('periodic_browse', { when: Date.now() + 1000 });
-  ```
+```javascript
+chrome.alarms.create('daily_checkin', { when: Date.now() + 1000 });
+chrome.alarms.create('periodic_browse', { when: Date.now() + 1000 });
+```
 
 ## Contributing
 
