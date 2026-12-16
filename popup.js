@@ -40,6 +40,7 @@ function updateUI(stats) {
 
     // Update Activity Bar
     const activityBarInner = document.getElementById('activity-bar-inner');
+    const activityValue = document.getElementById('activity-value');
     if (stats.activity_bar_class) {
         activityBarInner.className = stats.activity_bar_class;
     } else {
@@ -51,6 +52,8 @@ function updateUI(stats) {
     if (stats.activity_bar_style) {
         activityBarInner.style = stats.activity_bar_style;
     }
+    const activityWidth = stats.activity_bar_style?.match(/(?:^|;)\s*width\s*:\s*([\d.]+)\s*%/i)?.[1];
+    activityValue.textContent = activityWidth ? `${activityWidth}%` : '--';
 
     // Update Last Updated Times
     const localTimeEl = document.getElementById('local-time');

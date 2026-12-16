@@ -279,7 +279,8 @@ async function performBrowsing() {
 
                     if (results && results[0] && results[0].result) {
                         const { cls, style } = results[0].result;
-                        console.log(`Activity updated from topic: ${cls}`);
+                        const activityWidth = style?.match(/(?:^|;)\s*width\s*:\s*([\d.]+)\s*%/i)?.[1];
+                        console.log(`Activity updated from topic: ${cls} (${activityWidth ? `${activityWidth}%` : 'width unavailable'})`);
                         updates.activity_bar_class = cls;
                         updates.activity_bar_style = style;
                     }
