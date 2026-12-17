@@ -164,6 +164,7 @@ async function performBrowsing() {
 
     if (result.daily_stats && result.daily_stats.date === dateKey) {
         const cls = result.daily_stats.activity_bar_class;
+        const style = result.daily_stats.activity_bar_style;
         const visits = result.daily_stats.visit_count || 0;
 
         // Check visit count
@@ -172,13 +173,9 @@ async function performBrowsing() {
             return;
         }
 
-        // Check activity class
-        if (cls && (
-            cls.includes('member-activity-done') ||
-            cls.includes('member-activity-almost') ||
-            cls.includes('member-activity-half')
-        )) {
-            console.log(`Daily activity limit reached (${cls}). Skipping browsing.`);
+        if (hasReachedActivityLimit(cls, style)) {
+            const width = getActivityWidth(style);
+            console.log(`Daily activity limit reached (${cls}, width: ${width ?? 'unknown'}%). Skipping browsing.`);
             return;
         }
     }
@@ -221,14 +218,9 @@ async function performBrowsing() {
                 activity_bar_style: activityStyle
             });
 
-            // Check if we should stop browsing
-            // Stop if Orange (member-activity-almost), Black/Done (member-activity-done), or Half (member-activity-half)
-            if (
-                activityClass.includes('member-activity-done') ||
-                activityClass.includes('member-activity-almost') ||
-                activityClass.includes('member-activity-half')
-            ) {
-                console.log(`Activity level reached limit (${activityClass}). Stopping browsing for today.`);
+            if (hasReachedActivityLimit(activityClass, activityStyle)) {
+                const width = getActivityWidth(activityStyle);
+                console.log(`Activity level reached limit (${activityClass}, width: ${width ?? 'unknown'}%). Stopping browsing for today.`);
                 return;
             }
         } else {
@@ -302,6 +294,27 @@ async function performBrowsing() {
             console.error(`Connection failed: ${err.message}`);
         }
     }
+}
+
+function hasReachedActivityLimit(activityClass, activityStyle) {
+    if (
+        activityClass?.includes('member-activity-done') ||
+        activityClass?.includes('member-activity-almost') ||
+        activityClass?.includes('member-activity-half')
+    ) {
+        return true;
+    }
+
+    if (!activityClass?.split(/\s+/).includes('member-activity-fourth')) {
+        return false;
+    }
+
+    const width = getActivityWidth(activityStyle);
+    return width !== undefined && Number(width) >= 100;
+}
+
+function getActivityWidth(activityStyle) {
+    return activityStyle?.match(/(?:^|;)\s*width\s*:\s*([\d.]+)\s*%/i)?.[1];
 }
 
 function createTab(url) {
